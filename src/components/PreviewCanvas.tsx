@@ -90,7 +90,6 @@ export function PreviewCanvas({
       startOffset,
       maxPanX: drawRect.maxPanX,
       maxPanY: drawRect.maxPanY,
-      // Convert displayed CSS px delta into source image px delta
       scaleX: drawRect.sw / rect.width,
       scaleY: drawRect.sh / rect.height,
     };
@@ -105,7 +104,6 @@ export function PreviewCanvas({
     const dx = e.clientX - ds.startX;
     const dy = e.clientY - ds.startY;
 
-    // Moving mouse right moves the image right -> shifts source crop window left
     let nextX = ds.startOffset.x;
     let nextY = ds.startOffset.y;
 
@@ -133,25 +131,23 @@ export function PreviewCanvas({
   };
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="truncate text-xs font-medium text-ink">
-              {item.outputName}
-            </span>
-            <span className="shrink-0 rounded bg-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted">
-              {target.width}×{target.height}
-            </span>
-            <span className="shrink-0 font-mono text-[10px] text-muted">
-              {formatBytes(totalBytes)}
-            </span>
-          </div>
+    <div className="flex flex-col overflow-hidden rounded-gh border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-canvas px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-mono text-[13px] font-semibold text-ink">
+            {item.outputName}
+          </span>
+          <span className="gh-label-info shrink-0 px-[10px] py-[2px] font-mono text-[12px] font-medium leading-[1.4]">
+            {target.width}×{target.height}
+          </span>
+          <span className="shrink-0 font-mono text-[12px] text-muted">
+            {formatBytes(totalBytes)}
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {canDrag && (
-            <span className="hidden items-center gap-1 rounded bg-accent/10 px-2 py-1 text-[11px] text-accent sm:inline-flex">
+            <span className="gh-label-warning hidden items-center gap-1 px-[10px] py-[2px] text-[12px] font-medium leading-[1.4] sm:inline-flex">
               <Move className="h-3 w-3" />
               拖拽微调裁切
             </span>
@@ -161,20 +157,20 @@ export function PreviewCanvas({
               type="button"
               onClick={onResetOffset}
               title="恢复对齐"
-              className="flex h-7 items-center gap-1 rounded-md border border-line bg-surface px-2 text-[11px] text-muted transition hover:bg-subtle hover:text-ink"
+              className="gh-btn-secondary flex h-8 items-center gap-1 px-2.5 text-[12px] font-medium text-ink"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3.5 w-3.5" />
               重置
             </button>
           )}
-          <div className="flex items-center rounded-md border border-line bg-subtle p-0.5">
+          <div className="flex items-center rounded-gh border border-line bg-surface p-0.5">
             <button
               type="button"
               onClick={() => setZoomMode('fit')}
               title="适应窗口"
-              className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition ${
+              className={`flex h-7 items-center gap-1 rounded-[4px] px-2 text-[12px] font-medium transition-colors duration-[80ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                 zoomMode === 'fit'
-                  ? 'bg-surface font-medium text-ink shadow-sm'
+                  ? 'bg-canvas text-ink'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -185,9 +181,9 @@ export function PreviewCanvas({
               type="button"
               onClick={() => setZoomMode('1:1')}
               title="原始像素 1:1"
-              className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition ${
+              className={`flex h-7 items-center gap-1 rounded-[4px] px-2 text-[12px] font-medium transition-colors duration-[80ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                 zoomMode === '1:1'
-                  ? 'bg-surface font-medium text-ink shadow-sm'
+                  ? 'bg-canvas text-ink'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -198,20 +194,16 @@ export function PreviewCanvas({
           <button
             type="button"
             onClick={onDownload}
-            className="flex h-7 items-center gap-1.5 rounded-md bg-accent px-2.5 text-[11px] font-medium text-white transition hover:bg-accent-hover"
+            className="gh-btn-primary flex h-8 items-center gap-1.5 px-4 py-[5px] text-[14px] font-medium"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4" />
             下载 .bin
           </button>
         </div>
       </div>
 
-      <div
-        className={`relative flex min-h-[320px] flex-1 items-center justify-center overflow-auto bg-canvas/70 p-6 ${
-          zoomMode === 'fit' ? 'max-h-[62vh]' : 'max-h-[62vh]'
-        }`}
-      >
-        <div className="checkerboard relative inline-flex rounded border border-line shadow-sm">
+      <div className="relative flex max-h-[60vh] min-h-[320px] flex-1 items-center justify-center overflow-auto bg-surface p-6">
+        <div className="checkerboard relative inline-flex rounded-gh border border-line">
           <canvas
             ref={displayCanvasRef}
             onPointerDown={handlePointerDown}
@@ -220,7 +212,7 @@ export function PreviewCanvas({
             onPointerCancel={handlePointerUp}
             className={`block select-none touch-none ${
               zoomMode === 'fit'
-                ? 'max-h-[50vh] max-w-full object-contain'
+                ? 'max-h-[48vh] max-w-full object-contain'
                 : 'pixelated max-w-none'
             } ${
               canDrag

@@ -50,11 +50,11 @@ export function DropZone({
         setDragging(false);
         handleFiles(e.dataTransfer.files);
       }}
-      className={`group flex cursor-pointer select-none flex-col items-center justify-center rounded-xl border-2 border-dashed transition ${
+      className={`group flex cursor-pointer select-none flex-col items-center justify-center rounded-gh border border-dashed transition-colors duration-[80ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         dragging
-          ? 'border-accent bg-accent/5'
-          : 'border-line bg-surface hover:border-accent/60 hover:bg-subtle/50'
-      } ${compact ? 'px-3 py-3 text-center' : 'px-6 py-14 text-center'}`}
+          ? 'border-accent bg-canvas'
+          : 'border-line bg-surface hover:border-accent hover:bg-canvas'
+      } ${compact ? 'px-3 py-3 text-center' : 'px-6 py-12 text-center'}`}
     >
       <input
         ref={inputRef}
@@ -65,18 +65,24 @@ export function DropZone({
         onChange={(e) => handleFiles(e.target.files)}
       />
       <div
-        className={`flex items-center justify-center rounded-full bg-subtle text-muted transition group-hover:bg-accent/10 group-hover:text-accent ${
-          compact ? 'mb-1.5 h-8 w-8' : 'mb-4 h-12 w-12'
+        className={`flex items-center justify-center rounded-gh border border-line bg-canvas text-muted transition-colors duration-[80ms] group-hover:text-accent ${
+          compact ? 'mb-1.5 h-7 w-7' : 'mb-3 h-10 w-10'
         }`}
       >
-        <UploadCloud className={compact ? 'h-4 w-4' : 'h-6 w-6'} />
+        <UploadCloud className={compact ? 'h-4 w-4' : 'h-5 w-5'} />
       </div>
       <p
-        className={`font-medium text-ink ${compact ? 'text-xs' : 'text-sm'}`}
+        className={`font-semibold text-ink ${
+          compact ? 'text-[13px]' : 'text-[14px]'
+        }`}
       >
         {title}
       </p>
-      <p className={`mt-1 text-muted ${compact ? 'text-[11px]' : 'text-xs'}`}>
+      <p
+        className={`mt-1 text-muted ${
+          compact ? 'text-[12px]' : 'text-[13px]'
+        }`}
+      >
         {subtitle}
       </p>
     </div>

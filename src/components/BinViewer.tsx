@@ -60,40 +60,50 @@ export function BinViewer() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <DropZone
         accept=".bin,application/octet-stream"
         compact={loaded !== null}
-        title={loaded ? '选择其他 .bin 文件进行预览校验' : '拖入或点击选择 .bin 文件'}
-        subtitle="将校验 8 字节头部（Magic=256、宽高）与 BGRA 像素长度，并在棋盘格上还原图像"
+        title={
+          loaded ? '选择其他 .bin 文件进行预览校验' : '拖入或点击选择 .bin 文件'
+        }
+        subtitle="校验 8 字节头部（Magic=256、宽高）与 BGRA 像素长度，并在棋盘格上还原图像"
         onFiles={handleFiles}
       />
 
       {loaded && (
         <>
           <div
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-gh border px-4 py-3 ${
               loaded.result.ok
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-200'
+                ? 'border-success/30 bg-success/10 text-ink'
+                : 'border-danger/30 bg-danger/10 text-ink'
             }`}
           >
             <div className="flex items-start gap-2.5">
               {loaded.result.ok ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
               ) : (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
               )}
               <div>
-                <p className="text-xs font-semibold">
-                  {loaded.name} ·{' '}
-                  {loaded.result.ok ? '校验通过（格式完全符合 lite-image2bin）' : '校验未通过'}
-                </p>
-                <p className="mt-0.5 text-[11px] opacity-90">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[13px] font-semibold text-ink">
+                    {loaded.name}
+                  </span>
+                  <span
+                    className={`px-[10px] py-[2px] text-[12px] font-medium leading-[1.4] ${
+                      loaded.result.ok ? 'gh-label-success' : 'gh-label-danger'
+                    }`}
+                  >
+                    {loaded.result.ok ? '校验通过' : '校验失败'}
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] text-muted">
                   {loaded.result.ok && loaded.result.header
                     ? `${loaded.result.header.width} × ${loaded.result.header.height} px · ${formatBytes(
                         loaded.size
-                      )} · BGRA 像素数据完整`
+                      )} · 符合 lite-image2bin 格式与 BGRA 像素长度`
                     : loaded.result.error}
                 </p>
               </div>
@@ -101,13 +111,13 @@ export function BinViewer() {
 
             {loaded.result.ok && (
               <div className="flex items-center gap-2">
-                <div className="flex items-center rounded-md border border-line bg-surface p-0.5 text-ink">
+                <div className="flex items-center rounded-gh border border-line bg-surface p-0.5">
                   <button
                     type="button"
                     onClick={() => setZoomMode('fit')}
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] ${
+                    className={`flex h-7 items-center gap-1 rounded-[4px] px-2 text-[12px] font-medium transition-colors duration-[80ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                       zoomMode === 'fit'
-                        ? 'bg-subtle font-medium'
+                        ? 'bg-canvas text-ink'
                         : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -117,9 +127,9 @@ export function BinViewer() {
                   <button
                     type="button"
                     onClick={() => setZoomMode('1:1')}
-                    className={`flex items-center gap-1 rounded px-2 py-0.5 text-[11px] ${
+                    className={`flex h-7 items-center gap-1 rounded-[4px] px-2 text-[12px] font-medium transition-colors duration-[80ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                       zoomMode === '1:1'
-                        ? 'bg-subtle font-medium'
+                        ? 'bg-canvas text-ink'
                         : 'text-muted hover:text-ink'
                     }`}
                   >
@@ -130,23 +140,23 @@ export function BinViewer() {
                 <button
                   type="button"
                   onClick={exportPng}
-                  className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[11px] font-medium text-white shadow-sm transition hover:bg-accent-hover"
+                  className="gh-btn-primary flex h-8 items-center gap-1.5 px-4 py-[5px] text-[14px] font-medium"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  导出为 PNG
+                  <Download className="h-4 w-4" />
+                  导出 PNG
                 </button>
               </div>
             )}
           </div>
 
           {loaded.result.ok && (
-            <div className="flex min-h-[300px] max-h-[60vh] items-center justify-center overflow-auto rounded-xl border border-line bg-canvas/70 p-6">
-              <div className="checkerboard inline-flex rounded border border-line shadow-sm">
+            <div className="flex max-h-[60vh] min-h-[300px] items-center justify-center overflow-auto rounded-gh border border-line bg-surface p-6">
+              <div className="checkerboard inline-flex rounded-gh border border-line">
                 <canvas
                   ref={canvasRef}
                   className={
                     zoomMode === 'fit'
-                      ? 'max-h-[50vh] max-w-full object-contain'
+                      ? 'max-h-[48vh] max-w-full object-contain'
                       : 'pixelated max-w-none'
                   }
                 />

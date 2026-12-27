@@ -3,35 +3,128 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f6f7f9;
-  --bg-surface: #ffffff;
-  --bg-subtle: #eef0f4;
-  --border-line: #e2e5ec;
-  --text-primary: #14171f;
-  --text-muted: #5d6678;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --checker-a: #f0f2f5;
+  /* GitHub Style canonical tokens (StyleKit github-style) */
+  --color-link-blue: #0969da;
+  --color-white: #ffffff;
+  --color-canvas-grey: #f6f8fa;
+  --color-subtle-grey: #eff2f5;
+  --color-border-grey: #d0d7de;
+  --color-muted-grey: #656d76;
+  --color-ink: #1f2328;
+  --color-success: #1f883d;
+  --color-success-hover: #1a7f37;
+  --color-warning: #9a6700;
+  --color-danger: #cf222e;
+
+  --btn-primary-border: rgba(31, 35, 40, 0.15);
+  --btn-primary-active-shadow: inset 0 1px 0 rgba(31, 35, 40, 0.1);
+  --btn-secondary-bg: #f6f8fa;
+  --btn-secondary-hover: #f3f4f6;
+  --btn-secondary-active: #ebecf0;
+
+  --checker-a: #eff2f5;
   --checker-b: #ffffff;
 }
 
 .dark {
-  --bg-canvas: #0f1115;
-  --bg-surface: #161a22;
-  --bg-subtle: #1f2430;
-  --border-line: #2a3140;
-  --text-primary: #f1f4f9;
-  --text-muted: #94a0b8;
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --checker-a: #1a1f29;
-  --checker-b: #232936;
+  /* GitHub Dark Default adaptation */
+  --color-link-blue: #2f81f7;
+  --color-white: #161b22;
+  --color-canvas-grey: #0d1117;
+  --color-subtle-grey: #21262d;
+  --color-border-grey: #30363d;
+  --color-muted-grey: #848d97;
+  --color-ink: #e6edf3;
+  --color-success: #238636;
+  --color-success-hover: #2ea043;
+  --color-warning: #d29922;
+  --color-danger: #f85149;
+
+  --btn-primary-border: rgba(240, 246, 252, 0.1);
+  --btn-primary-active-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.2);
+  --btn-secondary-bg: #21262d;
+  --btn-secondary-hover: #30363d;
+  --btn-secondary-active: #282e33;
+
+  --checker-a: #161b22;
+  --checker-b: #0d1117;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* GitHub-style Primary (Success Green) & Secondary buttons */
+.gh-btn-primary {
+  background-color: var(--color-success);
+  color: #ffffff;
+  border: 1px solid var(--btn-primary-border);
+  border-radius: 6px;
+  transition: background-color 80ms ease;
+}
+.gh-btn-primary:hover:not(:disabled) {
+  background-color: var(--color-success-hover);
+}
+.gh-btn-primary:active:not(:disabled) {
+  box-shadow: var(--btn-primary-active-shadow);
+}
+.gh-btn-primary:focus-visible {
+  outline: 2px solid var(--color-link-blue);
+  outline-offset: 2px;
+}
+
+.gh-btn-secondary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-grey);
+  border-radius: 6px;
+  transition: background-color 80ms ease, border-color 80ms ease;
+}
+.gh-btn-secondary:hover:not(:disabled) {
+  background-color: var(--btn-secondary-hover);
+}
+.gh-btn-secondary:active:not(:disabled) {
+  background-color: var(--btn-secondary-active);
+}
+.gh-btn-secondary:focus-visible {
+  outline: 2px solid var(--color-link-blue);
+  outline-offset: 2px;
+}
+
+/* GitHub-style state label pills (999px radius per design spec) */
+.gh-label-info {
+  border-radius: 999px;
+  color: var(--color-link-blue);
+  background-color: rgba(9, 105, 218, 0.1);
+  border: 1px solid rgba(9, 105, 218, 0.25);
+}
+.gh-label-success {
+  border-radius: 999px;
+  color: var(--color-success);
+  background-color: rgba(31, 136, 61, 0.1);
+  border: 1px solid rgba(31, 136, 61, 0.25);
+}
+.gh-label-warning {
+  border-radius: 999px;
+  color: var(--color-warning);
+  background-color: rgba(154, 103, 0, 0.1);
+  border: 1px solid rgba(154, 103, 0, 0.25);
+}
+.gh-label-danger {
+  border-radius: 999px;
+  color: var(--color-danger);
+  background-color: rgba(207, 34, 46, 0.1);
+  border: 1px solid rgba(207, 34, 46, 0.25);
+}
+.gh-dot {
+  border-radius: 999px;
 }
 
 .checkerboard {
@@ -50,7 +143,17 @@ body,
   image-rendering: crisp-edges;
 }
 
-/* Subtle custom scrollbar */
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -59,9 +162,9 @@ body,
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-line);
-  border-radius: 9999px;
+  background: var(--color-border-grey);
+  border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--color-muted-grey);
 }

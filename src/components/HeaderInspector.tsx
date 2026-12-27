@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { formatHexDump } from '../lib/binCodec';
 import { formatBytes, formatHex32 } from '../lib/format';
 import type { BinHeaderInfo, HexByteItem } from '../lib/types';
@@ -9,13 +11,12 @@ interface HeaderInspectorProps {
 }
 
 const roleBadgeClass: Record<HexByteItem['role'], string> = {
-  magic:
-    'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
-  size: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
-  b: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20',
-  g: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
-  r: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20',
-  a: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20',
+  magic: 'gh-label-info',
+  size: 'border border-line bg-surface text-ink',
+  b: 'gh-label-info',
+  g: 'gh-label-success',
+  r: 'gh-label-danger',
+  a: 'gh-label-warning',
 };
 
 const roleLabel: Record<HexByteItem['role'], string> = {
@@ -32,88 +33,121 @@ export function HeaderInspector({
   buffer,
   title = '文件头与字节预览',
 }: HeaderInspectorProps) {
+  const [copied, setCopied] = useState(false);
   const hexItems = buffer ? formatHexDump(buffer, 32) : [];
 
+  const handleCopyHex = async () => {
+    if (hexItems.length === 0) return;
+    const text = hexItems.map((item) => item.hex).join(' ');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Ignore clipboard failure in restricted contexts
+    }
+  };
+
   return (
-    <section className="rounded-xl border border-line bg-surface p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+    <section className="rounded-gh border border-line bg-surface p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.02em] text-muted">
           {title}
         </h3>
-        <span className="font-mono text-[11px] text-muted">
+        <span className="font-mono text-[12px] text-muted">
           {formatBytes(header.totalBytes)} ({header.totalBytes.toLocaleString()} B)
         </span>
       </div>
 
-      <dl className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
-        <div className="rounded-lg bg-subtle px-3 py-2">
-          <dt className="text-[11px] text-muted">Magic (0..3)</dt>
-          <dd className="mt-0.5 font-mono font-medium text-ink">
+      <dl className="grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
+        <div className="rounded-gh border border-line bg-canvas px-3 py-2">
+          <dt className="text-[12px] font-medium text-muted">Magic (0..3)</dt>
+          <dd className="mt-0.5 font-mono text-[13px] text-ink">
             {header.magic}{' '}
-            <span className="text-[10px] text-muted">
+            <span className="text-[12px] text-muted">
               {formatHex32(header.magic)}
             </span>
           </dd>
         </div>
-        <div className="rounded-lg bg-subtle px-3 py-2">
-          <dt className="text-[11px] text-muted">Size Word (4..7)</dt>
-          <dd className="mt-0.5 font-mono font-medium text-ink">
+        <div className="rounded-gh border border-line bg-canvas px-3 py-2">
+          <dt className="text-[12px] font-medium text-muted">Size Word (4..7)</dt>
+          <dd className="mt-0.5 font-mono text-[13px] text-ink">
             {formatHex32(header.sizeWord)}
           </dd>
         </div>
-        <div className="rounded-lg bg-subtle px-3 py-2">
-          <dt className="text-[11px] text-muted">输出分辨率</dt>
-          <dd className="mt-0.5 font-mono font-medium text-ink">
+        <div className="rounded-gh border border-line bg-canvas px-3 py-2">
+          <dt className="text-[12px] font-medium text-muted">输出分辨率</dt>
+          <dd className="mt-0.5 font-mono text-[13px] text-ink">
             {header.width} × {header.height}
           </dd>
         </div>
-        <div className="rounded-lg bg-subtle px-3 py-2">
-          <dt className="text-[11px] text-muted">结构拆分</dt>
-          <dd className="mt-0.5 font-mono font-medium text-ink">
+        <div className="rounded-gh border border-line bg-canvas px-3 py-2">
+          <dt className="text-[12px] font-medium text-muted">结构拆分</dt>
+          <dd className="mt-0.5 font-mono text-[13px] text-ink">
             8 B + {formatBytes(header.pixelBytes)}
           </dd>
         </div>
       </dl>
 
       {hexItems.length > 0 && (
-        <div className="mt-3 border-t border-line pt-3">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
-            <span>前 {hexItems.length} 字节 Hex Dump（8B Header + 首批像素）</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-blue-500/60" /> Magic
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-purple-500/60" /> Size
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-sky-500/60" /> B
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-emerald-500/60" /> G
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-rose-500/60" /> R
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-2 w-2 rounded-sm bg-amber-500/60" /> A
-              </span>
+        <div className="mt-4 rounded-gh border border-line bg-canvas p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+            <span>
+              前 {hexItems.length} 字节 Hex Dump（8B Header + 首批 BGRA 像素）
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1">
+                  <i className="gh-dot h-2 w-2 bg-accent" /> Magic/B
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <i className="gh-dot h-2 w-2 border border-line bg-surface" /> Size
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <i className="gh-dot h-2 w-2 bg-success" /> G
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <i className="gh-dot h-2 w-2 bg-danger" /> R
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <i className="gh-dot h-2 w-2 bg-warning" /> A
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyHex}
+                className="gh-btn-secondary inline-flex h-6 items-center gap-1 px-2 text-[12px] font-medium text-muted hover:text-ink"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3 w-3 text-success" />
+                    已复制
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    复制
+                  </>
+                )}
+              </button>
             </div>
           </div>
-          <div className="flex flex-wrap gap-1 font-mono text-[11px]">
-            {hexItems.map((b) => (
-              <span
-                key={b.offset}
-                title={`Offset ${b.offset} (0x${b.offset
-                  .toString(16)
-                  .padStart(2, '0')}) · ${roleLabel[b.role]}${
-                  b.pixelIndex !== undefined ? ` #${b.pixelIndex}` : ''
-                }`}
-                className={`rounded border px-1.5 py-0.5 leading-none ${roleBadgeClass[b.role]}`}
-              >
-                {b.hex}
-              </span>
-            ))}
+          <div className="overflow-x-auto">
+            <div className="flex flex-wrap gap-1 font-mono text-[13px] leading-[1.5]">
+              {hexItems.map((b) => (
+                <span
+                  key={b.offset}
+                  title={`Offset ${b.offset} (0x${b.offset
+                    .toString(16)
+                    .padStart(2, '0')}) · ${roleLabel[b.role]}${
+                    b.pixelIndex !== undefined ? ` #${b.pixelIndex}` : ''
+                  }`}
+                  className={`rounded-gh px-1.5 py-0.5 leading-none ${roleBadgeClass[b.role]}`}
+                >
+                  {b.hex}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       )}

@@ -114,7 +114,11 @@ export default function App() {
 
   const handleAddFiles = async (files: File[]) => {
     setErrorMsg(null);
-    const imageFiles = files.filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|bmp|webp|gif|avif)$/i.test(f.name));
+    const imageFiles = files.filter(
+      (f) =>
+        f.type.startsWith('image/') ||
+        /\.(png|jpe?g|bmp|webp|gif|avif)$/i.test(f.name)
+    );
     if (imageFiles.length === 0) {
       setErrorMsg('未检测到受支持的图片文件。');
       return;
@@ -256,14 +260,14 @@ export default function App() {
         onToggleDarkMode={() => setDarkMode((d) => !d)}
       />
 
-      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col p-4 sm:p-5">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col p-4">
         {errorMsg && (
-          <div className="mb-4 flex items-center justify-between rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-700 dark:text-rose-300">
+          <div className="mb-4 flex items-center justify-between rounded-gh border border-danger/30 bg-danger/10 px-4 py-2.5 text-[13px] text-ink">
             <span>{errorMsg}</span>
             <button
               type="button"
               onClick={() => setErrorMsg(null)}
-              className="ml-4 font-medium hover:underline"
+              className="ml-4 font-medium text-accent hover:underline"
             >
               关闭
             </button>
@@ -273,26 +277,44 @@ export default function App() {
         {activeTab === 'inspect' ? (
           <BinViewer />
         ) : items.length === 0 ? (
-          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 py-10">
-            <div className="text-center">
-              <h2 className="text-xl font-semibold tracking-tight text-ink">
-                图片转 BGRA `.bin` 工具
-              </h2>
-              <p className="mt-2 text-sm text-muted">
-                完全兼容 <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs">lite-image2bin.js</code> 格式 · 支持原始尺寸、
-                <strong className="text-ink">336×480</strong> 预设、自定义像素与裁切缩放 · 全部转换在浏览器本地完成
+          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 py-8">
+            <div className="rounded-gh border border-line bg-surface p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[20px] font-semibold leading-[1.3] tracking-tight text-ink">
+                  图片转 BGRA .bin 工具
+                </h2>
+                <span className="gh-label-success px-[10px] py-[2px] text-[12px] font-medium leading-[1.4]">
+                  纯本地处理
+                </span>
+              </div>
+              <p className="mt-2 text-[14px] leading-[1.5] text-muted">
+                兼容{' '}
+                <code className="rounded-gh border border-line bg-canvas px-1.5 py-0.5 font-mono text-[13px] text-ink">
+                  lite-image2bin.js
+                </code>{' '}
+                二进制格式 · 支持原始尺寸、
+                <strong className="font-semibold text-ink">336×480</strong>{' '}
+                预设、自定义像素与裁切缩放。
               </p>
+
+              <pre className="mt-4 overflow-x-auto rounded-gh border border-line bg-canvas p-4 font-mono text-[13px] leading-[1.5] text-ink">
+                <code>{`Offset  Length  Type          Description
+0..3    4 B     Uint32 (LE)   Magic = 256 (0x00000100)
+4..7    4 B     Uint32 (LE)   (width << 0) + (height << 16)
+8..     W*H*4   Uint8[]       BGRA row-major pixel data`}</code>
+              </pre>
             </div>
+
             <DropZone
               accept="image/*"
               multiple
               title="拖拽图片到此处，或点击选择文件"
-              subtitle="支持 PNG / JPG / JPEG / BMP / WebP · 支持批量上传与打包 ZIP 下载"
+              subtitle="支持 PNG / JPG / JPEG / BMP / WebP · 批量上传与一键打包 ZIP 下载"
               onFiles={handleAddFiles}
             />
           </div>
         ) : (
-          <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[270px_minmax(0,1fr)_300px]">
+          <div className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-[240px_minmax(0,1fr)_280px]">
             <QueuePanel
               items={items}
               selectedId={selectedItem?.id ?? null}
@@ -306,9 +328,9 @@ export default function App() {
               onDownloadZip={handleDownloadZip}
             />
 
-            <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-6">
               {selectedItem && activeRendered?.error && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300">
+                <div className="rounded-gh border border-danger/30 bg-danger/10 p-4 text-[13px] text-ink">
                   {activeRendered.error}
                 </div>
               )}
