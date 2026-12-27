@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef0f4;
+  --border-line: #e2e5ec;
+  --text-primary: #14171f;
+  --text-muted: #5d6678;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --checker-a: #f0f2f5;
+  --checker-b: #ffffff;
+}
+
+.dark {
+  --bg-canvas: #0f1115;
+  --bg-surface: #161a22;
+  --bg-subtle: #1f2430;
+  --border-line: #2a3140;
+  --text-primary: #f1f4f9;
+  --text-muted: #94a0b8;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --checker-a: #1a1f29;
+  --checker-b: #232936;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+.checkerboard {
+  background-color: var(--checker-b);
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
