@@ -2,6 +2,6 @@ tunnel: <TUNNEL_ID>
 credentials-file: <USERPROFILE>/.cloudflared/<TUNNEL_ID>.json
 
 ingress:
-  - hostname: img2bin.iamcwt.eu.cc
+  - hostname: <YOUR_HOSTNAME>
     service: http://127.0.0.1:4173
   - service: http_status:404
